@@ -59,9 +59,10 @@ private val mockMessages1 = listOf(
         isFromCurrentUser = false
     ),
     GifMessage(
-        url = "https://static.klipy.com/ii/d7aec6f6f171607374b2065c836f92f4/4d/7b/tOuOhBXs.gif",
-        width = 498,
-        height = 372,
+        // https://klipy.com/gifs/waving-lizard
+        url = "https://static.klipy.com/ii/2fd1ee858360694ebc7272832a866c2b/f2/92/OKXGHwmicHlGyo.gif",
+        width = 374,
+        height = 352,
         isFromCurrentUser = false
     ),
 )
@@ -72,9 +73,10 @@ private val mockMessages2 = listOf(
         isFromCurrentUser = true
     ),
     GifMessage(
-        url = "https://static.klipy.com/ii/da290b156d64898341638f3c299e7478/e8/ae/ejlWiBy8.gif",
-        width = 480,
-        height = 480,
+        // https://klipy.com/gifs/pengu-pudgy-1186
+        url = "https://static.klipy.com/ii/9ed0121ed465c12e1f3dda331ed33f0e/62/09/bL0QLSb11pfNL4s.gif",
+        width = 300,
+        height = 300,
         isFromCurrentUser = true
     ),
     TextMessage(
@@ -82,9 +84,10 @@ private val mockMessages2 = listOf(
         isFromCurrentUser = false
     ),
     GifMessage(
-        url = "https://static.klipy.com/ii/bea85337777ad0e23e63683391435543/6d/be/raThpJyc.gif",
-        width = 499,
-        height = 499,
+        // https://klipy.com/gifs/hey-1132
+        url = "https://static.klipy.com/ii/da290b156d64898341638f3c299e7478/54/7a/CZ3GlylB.gif",
+        width = 498,
+        height = 417,
         isFromCurrentUser = false
     ),
     TextMessage(
@@ -108,11 +111,32 @@ private val mockMessages3 = listOf(
         height = 400,
         isFromCurrentUser = false
     ),
+    GifMessage(
+        // https://klipy.com/gifs/family-guy-peter-G5b
+        url = "https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/80/c7/KFvxYu82mTmvoE.gif",
+        width = 498,
+        height = 498,
+        isFromCurrentUser = false
+    ),
 )
 
 private val mockMessages4 = listOf(
     TextMessage(
         text = "hey, how’s it going?",
+        isFromCurrentUser = false
+    ),
+    GifMessage(
+        // https://klipy.com/gifs/sadhamstergirl-5
+        url = "https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/17/b6/DxfGyO6pIdcGtcki9Q.gif",
+        width = 240,
+        height = 238,
+        isFromCurrentUser = true
+    ),
+    GifMessage(
+        // https://klipy.com/gifs/miss-you-i-miss-you-39
+        url = "https://static.klipy.com/ii/935d7ab9d8c6202580a668421940ec81/f6/e4/9UlQbxIb.gif",
+        width = 286,
+        height = 369,
         isFromCurrentUser = false
     ),
 )
