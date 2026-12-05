@@ -8,14 +8,21 @@ This is a demo Android application that showcases the integration of the [Klipy 
 
 ### Download the demo APK
 
-[Download KLIPY-Demo-App.apk](https://github.com/KLIPY-com/klipy-android-demo-app/raw/refs/heads/main/KLIPY-Demo-App.apk).
-The 2026-10-18 build includes the published **ads-android 1.1.4** SDK. The demo
-application version remains `1.0` (version code `1`). This is a debug-signed demo
-using the default cached demo feed; it does not contain the production-placement
-QA key. Its certificate matches the previous checked-in APK for in-place updates.
+[Download KLIPY-Demo-App.apk](KLIPY-Demo-App.apk).
+The 2026-12-04 build uses **Klipy Android SDK 0.1.14** for API requests, paging,
+category parsing and retained inline ad rendering. It is based on the latest
+`main`, including the GIF chat image update. Application version:
+`1.0-sdk-0.1.14` (version code `2`). This is a debug-signed demo using the default
+cached feed with an empty `BuildConfig.KLIPY_API_KEY`.
+
+The integration preserves the existing installation UUID for feeds, Recents and
+media actions, disables advertising-ID collection, and removes the AD_ID permission.
+Normal builds consume the actual JitPack release; no local source substitution or
+AAR override is needed. The renderer dependency remains published
+**ads-android 1.1.4**. Unpublished renderer link/MRAID experiments are separate.
 
 APK SHA-256:
-`e878fa168ab4241756848ec694852191e4f6d8a5495c89ac50d4d29a5499c60d`.
+`bd2c9e34d46cb292309380e732727832725d048cba6ec30fc06ebc0c0ed9c085`.
 
 To rebuild the public download, leave the production key empty and use the normal
 Maven dependency without a local AAR override:
@@ -302,7 +309,11 @@ under the previous Android ID are not migrated or linked to the new UUID. This
 client change does not delete historical backend identifiers or verify other
 partner clients' data handling.
 
-The dependency catalog targets the published **ads-android 1.1.4** from JitPack.
+The dependency catalog targets `com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.14`.
+Its transitive core module handles all API calls; the demo adapter keeps the existing
+three-tab UI and maps optional category previews without inventing destinations.
+`KlipyInlineAd` preserves the creative document during recomposition, keyed by ad
+identity. The SDK still uses published **ads-android 1.1.4** from JitPack.
 Its renderer removes native JavaScript bridges and custom
 click tracking. Normal HTTPS links and supported new-window links require a
 completed native interaction plus Chromium gesture evidence; supported Play

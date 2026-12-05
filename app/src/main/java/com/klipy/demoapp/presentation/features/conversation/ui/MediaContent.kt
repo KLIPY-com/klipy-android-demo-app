@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -30,10 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
-import co.kikliko.android.ads_sdk.GIFWebView
-import co.kikliko.android.ads_sdk.KlipyContent
+import com.klipy.klipy_ui.ads.KlipyInlineAd
 import coil3.compose.rememberAsyncImagePainter
 import com.klipy.demoapp.domain.models.MediaItem
 import com.klipy.demoapp.domain.models.isAD
@@ -62,15 +61,17 @@ fun MediaContent(
             val mediaItem = it.mediaItem
             val itemWidth = it.measuredWidth.dp
             if (mediaItem.isAD()) {
-                AdMediaItem(
-                    modifier = Modifier
-                        .width(itemWidth)
-                        .fillMaxHeight()
-                        .zIndex(0F),
-                    content = mediaItem.lowQualityMetaData?.url,
-                    width = it.measuredWidth,
-                    height = it.measuredHeight
-                )
+                key(mediaItem.id) {
+                    AdMediaItem(
+                        modifier = Modifier
+                            .width(itemWidth)
+                            .fillMaxHeight()
+                            .zIndex(0F),
+                        content = mediaItem.lowQualityMetaData?.url,
+                        width = it.measuredWidth,
+                        height = it.measuredHeight
+                    )
+                }
             } else if (mediaItem.mediaType == MediaType.CLIP) {
                 ClipMediaItem(
                     modifier = Modifier
@@ -119,27 +120,7 @@ fun AdMediaItem(
     width: Int,
     height: Int
 ) {
-    AndroidView(
-        modifier = modifier,
-        factory = { ctx ->
-            GIFWebView(ctx).apply {
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            }
-        },
-        update = {
-            val klipyContent = KlipyContent(
-                isWebView = false,
-                content = content ?: "",
-                width = width,
-                height = height
-            )
-            it.loadContent(klipyContent)
-        },
-        onRelease = {
-            it.removeAllViews()
-            it.destroy()
-        }
-    )
+    KlipyInlineAd(content = content, widthDp = width, heightDp = height, modifier = modifier)
 }
 
 @Composable

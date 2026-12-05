@@ -16,6 +16,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Optional staging repository for validating a release before its tag is pushed.
+        providers.gradleProperty("klipySdkStagingRepo").orNull?.let { path ->
+            maven(url = uri(path)) { content { includeGroup("com.github.Cortlandd.klipy-android-sdk") } }
+        }
         maven(url = "https://jitpack.io") {
             metadataSources {
                 mavenPom()

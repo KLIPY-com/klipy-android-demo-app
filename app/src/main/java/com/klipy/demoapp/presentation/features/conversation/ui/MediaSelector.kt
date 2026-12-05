@@ -198,21 +198,30 @@ fun Toolbar(
         if (isSearchFocused.not()) {
             categories?.forEach { category ->
                 Spacer(modifier = Modifier.width(6.dp))
-                AsyncImage(
+                val categoryColor = if (category == chosenCategory) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onBackground
+                }
+                if (category.url.isBlank()) {
+                    Box(
+                        modifier = Modifier.height(iconSize).wrapContentWidth()
+                            .clickable { onCategoryClicked(category) }.padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = category.title, color = categoryColor)
+                    }
+                } else AsyncImage(
                     model = ImageRequest.Builder(context)
                         .data(category.url)
                         .build(),
-                    contentDescription = "Category",
+                    contentDescription = category.title,
                     modifier = Modifier
                         .size(iconSize)
                         .clickable {
                             onCategoryClicked.invoke(category)
                         },
-                    colorFilter = if (category == chosenCategory) {
-                        ColorFilter.tint(MaterialTheme.colorScheme.primary)
-                    } else {
-                        ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
-                    }
+                    colorFilter = ColorFilter.tint(categoryColor)
                 )
             }
         }
