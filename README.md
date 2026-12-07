@@ -343,6 +343,11 @@ sending their own tracking requests. See the
 - 14 JVM tests and all 7 existing device methods pass on the reused API 37
   emulator. The Compose ad test covers deliberate links and removal/reopening
   with controlled HTML; these results do not certify live creatives.
+- All 7 device methods also pass on Pixel 6 Pro / API 37 / WebView
+  158.0.8127.92. The host test waits for its actual fixture link, uses screen
+  coordinates and a short native DOWN/UP interval, and reports sanitized renderer
+  decisions on failure. The cached demo GIF feed loaded on both tested devices;
+  the emulator required a DNS override after its initial hostname lookup failures.
 - Debug/test/release builds pass. Debug lint: 0 errors, 38 warnings. The public
   debug APK has an empty production-key override and the previous signing
   certificate. Version code 4 replaces the earlier test-feature APK in place.

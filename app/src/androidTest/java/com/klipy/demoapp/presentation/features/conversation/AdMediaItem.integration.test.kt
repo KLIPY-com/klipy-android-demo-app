@@ -9,6 +9,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import co.kikliko.android.ads_sdk.AdNavigationDiagnostic
+import co.kikliko.android.ads_sdk.GIFWebView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.size
@@ -36,6 +38,7 @@ class AdMediaItemIntegrationTest {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         val shown = mutableStateOf(true)
         val attempts = CopyOnWriteArrayList<Intent>()
+        val diagnostics = CopyOnWriteArrayList<AdNavigationDiagnostic>()
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.setContent {
@@ -54,9 +57,11 @@ class AdMediaItemIntegrationTest {
                 var webView: WebView? = null
                 await { scenario.onActivity { webView = findWebView(it.window.decorView) }; webView != null }
                 scenario.onActivity {
+                    diagnostics.clear()
+                    (webView as GIFWebView).setNavigationDiagnosticsListener { diagnostics.add(it) }
                     webView!!.loadDataWithBaseURL(null, """
                         <html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-                        <body style="margin:0"><a href="https://advertiser.invalid/offer" target="$target"
+                        <body style="margin:0"><a id="cta" href="https://advertiser.invalid/offer" target="$target"
                         style="display:block;width:300px;height:360px">Advertisement</a></body></html>
                     """.trimIndent(), "text/html", "UTF-8", null)
                 }
@@ -64,8 +69,8 @@ class AdMediaItemIntegrationTest {
                     val done = CountDownLatch(1)
                     var ready = false
                     scenario.onActivity {
-                        webView!!.evaluateJavascript("document.readyState") { value ->
-                            ready = value == "\"complete\""
+                        webView!!.evaluateJavascript("document.readyState === 'complete' && !!document.getElementById('cta')") { value ->
+                            ready = value == "true"
                             done.countDown()
                         }
                     }
@@ -75,7 +80,10 @@ class AdMediaItemIntegrationTest {
                 // The offline link fills the WebView found in the native UI tree.
                 val bounds = Rect()
                 scenario.onActivity {
-                    assertTrue(webView!!.getGlobalVisibleRect(bounds))
+                    assertTrue(webView!!.getLocalVisibleRect(bounds))
+                    val screen = IntArray(2)
+                    webView!!.getLocationOnScreen(screen)
+                    bounds.offset(screen[0], screen[1])
                     assertTrue(webView!!.hasWindowFocus())
                 }
                 val down = SystemClock.uptimeMillis()
@@ -85,8 +93,9 @@ class AdMediaItemIntegrationTest {
                     event.source = InputDevice.SOURCE_TOUCHSCREEN
                     assertTrue(automation.injectInputEvent(event, true))
                     event.recycle()
+                    if (action == MotionEvent.ACTION_DOWN) SystemClock.sleep(80)
                 }
-                await { attempts.size == index + 1 }
+                await(message = { "No $target navigation after a native tap: $diagnostics" }) { attempts.size == index + 1 }
                 assertEquals("https://advertiser.invalid/offer", attempts.last().dataString)
                 scenario.onActivity { shown.value = false }
                 await {
@@ -107,10 +116,10 @@ class AdMediaItemIntegrationTest {
         return null
     }
 
-    private fun await(condition: () -> Boolean) {
+    private fun await(message: () -> String = { "Timed out waiting for the ad surface" }, condition: () -> Boolean) {
         val deadline = SystemClock.uptimeMillis() + 5_000
         while (!condition()) {
-            check(SystemClock.uptimeMillis() < deadline) { "Timed out waiting for the ad surface" }
+            check(SystemClock.uptimeMillis() < deadline) { message() }
             SystemClock.sleep(50)
         }
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
