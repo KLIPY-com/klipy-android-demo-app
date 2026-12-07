@@ -26,8 +26,8 @@ android {
         applicationId = "com.klipy.demoapp"
         minSdk = 25
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.1-ads-1.1.6-keyboard"
+        versionCode = 4
+        versionName = "1.1-ads-1.1.6"
         buildConfigField("String", "KLIPY_API_KEY", "\"$localKlipyApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

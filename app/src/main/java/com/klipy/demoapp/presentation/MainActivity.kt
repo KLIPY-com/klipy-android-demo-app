@@ -1,7 +1,6 @@
 package com.klipy.demoapp.presentation
 
 import android.graphics.Color
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -18,7 +17,6 @@ import androidx.navigation.compose.rememberNavController
 import com.klipy.demoapp.presentation.features.conversation.ui.ConversationScreen
 import com.klipy.demoapp.presentation.features.conversationlist.ConversationListScreen
 import com.klipy.demoapp.presentation.theme.KlipyDemoAppTheme
-import com.klipy.demoapp.BuildConfig
 
 class MainActivity : ComponentActivity() {
 
@@ -46,13 +44,9 @@ class MainActivity : ComponentActivity() {
             popExitTransition = { slideOutHorizontally { it } }
         ) {
             composable(CONVERSATION_LIST) {
-                ConversationListScreen(
-                    onConversationClick = { navController.navigate("$CONVERSATION/$it") },
-                    onKeyboardTestClick = if (BuildConfig.DEBUG) ({
-                        startActivity(Intent().setClassName(packageName,
-                            "com.klipy.demoapp.qa.keyboard.KeyboardQaActivity"))
-                    }) else null
-                )
+                ConversationListScreen(onConversationClick = {
+                    navController.navigate("$CONVERSATION/$it")
+                })
             }
             composable("$CONVERSATION/{conversationId}") { backStackEntry ->
                 val conversationId = backStackEntry.arguments?.getString("conversationId")

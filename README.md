@@ -11,13 +11,12 @@ This is a demo Android application that showcases the integration of the [Klipy 
 [Download KLIPY-Demo-App.apk](KLIPY-Demo-App.apk).
 The 2026-12-07 build uses **Klipy Android SDK 0.1.14** for API requests and
 **ads-android 1.1.6** for rendering. It retains the GIF chat image update.
-Application version: `1.1-ads-1.1.6-keyboard` (version code `3`). This is a
+Application version: `1.1-ads-1.1.6` (version code `4`). This is a
 debug-signed demo using the cached feed with an empty `BuildConfig.KLIPY_API_KEY`.
 
-The GIF picker and selectable **Klipy Test Keyboard** share a retained renderer
-with the SDK's automatic navigation compatibility mode enabled. The keyboard
-setup, controlled fixtures and live-creative comparison tools are debug-only;
-they are absent from release builds. See [Keyboard testing](#keyboard-testing).
+The GIF picker uses a retained renderer with the SDK's automatic navigation
+compatibility mode enabled. The existing demo screens and GIF chat update are
+preserved. This APK contains no added keyboard service or keyboard test screen.
 
 The integration preserves the existing installation UUID for feeds, Recents and
 media actions, disables advertising-ID collection, and removes the AD_ID permission.
@@ -25,7 +24,7 @@ Normal builds consume the published JitPack artifacts; no local source substitut
 or AAR override is needed.
 
 APK SHA-256:
-`ca1a1d06b0a3763c14539ddd4a1d350b7b5fe4fbc13fba8c92de7b689d960089`.
+`4f2c27ed5c5e6caf27c1c0b0646f5492d23d2698e1d25b05969a0bbe2c072506`.
 
 To rebuild the public download, leave the production key empty and use the normal
 Maven dependency without a local AAR override:
@@ -316,8 +315,8 @@ The dependency catalog targets `com.github.Cortlandd.klipy-android-sdk:klipy-ui:
 Its transitive core module handles all API calls; the demo adapter keeps the existing
 three-tab UI and maps optional category previews without inventing destinations.
 The demo's `DemoAdView` preserves the creative document during recomposition,
-keyed by ad identity, and releases it on permanent removal. Both normal picker
-and debug keyboard use published **ads-android 1.1.6** with
+keyed by ad identity, and releases it on permanent removal. The picker
+uses published **ads-android 1.1.6** with
 `setAutomaticNavigationEnabled(true)`; the default strict SDK policy is not the
 policy selected by this demo.
 
@@ -336,54 +335,17 @@ or completion of the 17-item checklist. It also does not prevent creatives from
 sending their own tracking requests. See the
 [1.1.6 compatibility contract](https://gitlab.com/kikliko/ads-android/-/blob/1.1.6/README.md).
 
-### Keyboard testing
+### Demo update verification — 2026-12-07
 
-1. Install the debug APK and tap the **keyboard icon** on the conversation list.
-2. Tap **Enable keyboard** and enable **Klipy Test Keyboard** in Android settings.
-   Return, tap **Switch keyboard**, and select it. On an emulator with a hardware
-   keyboard enabled, also enable Android's option to show the on-screen keyboard.
-3. Choose a controlled case and tap **Test field one**. The ad now runs in an
-   actual `InputMethodService` window. It remains unfocused by design; no window
-   focus flag is changed to make clicks work. The small keys can enter test text.
-4. Tap the yellow fixture. Controlled links open a private local result screen;
-   **Open klipy.com** uses the actual browser. Return and tap again to check repeat
-   opening. Try a swipe, cancelled touch and switching to the second test field.
-5. For a live comparison, open a GIF grid first, return to **Keyboard test**, and
-   tap **Use recent ad**. Alternatively enter its HTTPS creative URL and tap
-   **Use URL**. Both the Activity preview and keyboard load that source. Tap
-   **Reload ad** in the keyboard after changing the source. Reload/replay requests
-   can serve a different or expired creative; matching URLs do not guarantee
-   identical campaign content. Record the ad, time, WebView version and outcome.
-6. Use **Switch keyboard** to select your previous keyboard when done. The app
-   never enables or selects itself automatically; the device tests temporarily
-   select it under the instrumentation shell identity and restore prior settings.
-
-This is a minimal test keyboard, not Kika or a full GIF keyboard product. Typed
-text and surrounding text are not read, stored or logged by the keyboard. Live
-creative URLs are kept only in the debug app's private QA preferences; diagnostic
-messages contain classifications rather than complete URLs. The service is
-protected by Android's `BIND_INPUT_METHOD` permission; QA Activities are private.
-
-### Sample and keyboard verification — 2026-12-07
-
-- Published dependencies: Klipy UI/Core **0.1.14**, ads-android **1.1.6**. Gradle
-  resolves the older transitive renderer to the explicit 1.1.6 dependency.
-- **14 JVM tests** and **15 device methods** pass on the isolated API 37 emulator
-  with WebView 149.0.7827.5. Eight new methods cover the actual unfocused IME:
-  Activity control, ordinary and new-window links, JavaScript CTA, srcdoc link,
-  return/repeat opening with a retained document, scroll/cancel rejection, editor
-  rebinding, and native key entry with the focused field visible. Some methods
-  cover several of these checks. These are controlled local fixtures.
-- Debug/test/release builds pass. Debug lint reports **0 errors, 54 warnings**.
-  The release manifest and DEX omit the debug QA Activities and keyboard service.
-  The public debug APK has an empty production API-key override and retains the
-  previous Android debug signing certificate. It installs as an in-place update.
-- The manual enable/select flow was checked in Android settings. An intentional
-  tap on the keyboard's `https://klipy.com/` fixture launched Chrome's first-run
-  Activity; landing-page rendering was not confirmed past browser onboarding.
-- The Galaxy was not connected. Physical Galaxy and actual Kika validation, live
-  creative coverage, accessibility and full MRAID certification remain pending.
-  The automatic-mode timer limitation in the SDK contract still applies.
+- Published Klipy UI/Core 0.1.14 and ads-android 1.1.6; no local AAR override.
+- The existing GIF chat image update and demo screens are preserved. The APK
+  contains no added keyboard service, keyboard test Activity or launcher icon.
+- 14 JVM tests and all 7 existing device methods pass on the reused API 37
+  emulator. The Compose ad test covers deliberate links and removal/reopening
+  with controlled HTML; these results do not certify live creatives.
+- Debug/test/release builds pass. Debug lint: 0 errors, 38 warnings. The public
+  debug APK has an empty production-key override and the previous signing
+  certificate. Version code 4 replaces the earlier test-feature APK in place.
 
 ### SDK dependency verification
 
@@ -566,7 +528,7 @@ This is a local QA build, not a Play upload or a test of the published artifact.
    expiry blocking; automatic compatibility is not proof of unrelated-timer safety.
    Verify Android `intent:` links open only a valid browser fallback, and reject
    those without one. For separately authorized live testing, compare the same
-   returned HTTPS creative URL/CTA in the browser, normal picker and test keyboard.
+   returned HTTPS creative URL/CTA in the browser and normal picker.
    Record idle, swipe and tap separately. A browser-only success is a remaining
    compatibility gap. Keep full creative URLs and placement keys out of public
    logs. Native launch controls do not prevent creative-owned tracking requests.

@@ -5,9 +5,8 @@ import android.graphics.Color
 import android.widget.FrameLayout
 import co.kikliko.android.ads_sdk.GIFWebView
 import co.kikliko.android.ads_sdk.KlipyContent
-import com.klipy.demoapp.BuildConfig
 
-/** One retained renderer and the same compatibility settings in Activity and IME hosts. */
+/** Retains the creative document and enables the renderer's automatic click compatibility. */
 internal class DemoAdView(context: Context) : FrameLayout(context) {
     internal var renderer: GIFWebView? = null
         private set
@@ -25,9 +24,6 @@ internal class DemoAdView(context: Context) : FrameLayout(context) {
             source = value
             web.loadContent(KlipyContent(value.trimStart().startsWith("<"), value,
                 widthDp.coerceAtLeast(1), heightDp.coerceAtLeast(1)))
-            if (BuildConfig.DEBUG && value.startsWith("https://", ignoreCase = true)) {
-                RecentAdCreative.current = RecentAdCreative.Source(value, widthDp, heightDp)
-            }
         }
         val params = web.layoutParams
         if (params.width != LayoutParams.MATCH_PARENT || params.height != LayoutParams.MATCH_PARENT) {
@@ -49,10 +45,4 @@ internal class DemoAdView(context: Context) : FrameLayout(context) {
             old.destroy()
         }
     }
-}
-
-/** Debug picker-to-keyboard handoff; never contains typed text or persisted user data. */
-internal object RecentAdCreative {
-    data class Source(val content: String, val widthDp: Int, val heightDp: Int)
-    var current: Source? = null
 }
