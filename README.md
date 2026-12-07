@@ -9,20 +9,23 @@ This is a demo Android application that showcases the integration of the [Klipy 
 ### Download the demo APK
 
 [Download KLIPY-Demo-App.apk](KLIPY-Demo-App.apk).
-The 2026-12-04 build uses **Klipy Android SDK 0.1.14** for API requests, paging,
-category parsing and retained inline ad rendering. It is based on the latest
-`main`, including the GIF chat image update. Application version:
-`1.0-sdk-0.1.14` (version code `2`). This is a debug-signed demo using the default
-cached feed with an empty `BuildConfig.KLIPY_API_KEY`.
+The 2026-12-07 build uses **Klipy Android SDK 0.1.14** for API requests and
+**ads-android 1.1.6** for rendering. It retains the GIF chat image update.
+Application version: `1.1-ads-1.1.6-keyboard` (version code `3`). This is a
+debug-signed demo using the cached feed with an empty `BuildConfig.KLIPY_API_KEY`.
+
+The GIF picker and selectable **Klipy Test Keyboard** share a retained renderer
+with the SDK's automatic navigation compatibility mode enabled. The keyboard
+setup, controlled fixtures and live-creative comparison tools are debug-only;
+they are absent from release builds. See [Keyboard testing](#keyboard-testing).
 
 The integration preserves the existing installation UUID for feeds, Recents and
 media actions, disables advertising-ID collection, and removes the AD_ID permission.
-Normal builds consume the actual JitPack release; no local source substitution or
-AAR override is needed. The renderer dependency remains published
-**ads-android 1.1.4**. Unpublished renderer link/MRAID experiments are separate.
+Normal builds consume the published JitPack artifacts; no local source substitution
+or AAR override is needed.
 
 APK SHA-256:
-`bd2c9e34d46cb292309380e732727832725d048cba6ec30fc06ebc0c0ed9c085`.
+`ca1a1d06b0a3763c14539ddd4a1d350b7b5fe4fbc13fba8c92de7b689d960089`.
 
 To rebuild the public download, leave the production key empty and use the normal
 Maven dependency without a local AAR override:
@@ -312,19 +315,75 @@ partner clients' data handling.
 The dependency catalog targets `com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.14`.
 Its transitive core module handles all API calls; the demo adapter keeps the existing
 three-tab UI and maps optional category previews without inventing destinations.
-`KlipyInlineAd` preserves the creative document during recomposition, keyed by ad
-identity. The SDK still uses published **ads-android 1.1.4** from JitPack.
-Its renderer removes native JavaScript bridges and custom
-click tracking. Normal HTTPS links and supported new-window links require a
-completed native interaction plus Chromium gesture evidence; supported Play
-details links become HTTPS. Both main-frame and popup requests must match the
-actual link selected by native hit testing. A popup's first validated destination
-can open, but its content cannot execute or load in the SDK. JavaScript-only
-navigation buttons or substituted URLs remain unsupported in either path.
-Automatic navigation, blank-window
-redirect flows, raw intents, HTTP and other custom schemes remain blocked.
-JavaScript remains enabled for rendering. See the SDK README for the full
-compatibility contract and partner migration notes.
+The demo's `DemoAdView` preserves the creative document during recomposition,
+keyed by ad identity, and releases it on permanent removal. Both normal picker
+and debug keyboard use published **ads-android 1.1.6** with
+`setAutomaticNavigationEnabled(true)`; the default strict SDK policy is not the
+policy selected by this demo.
+
+The renderer validates HTTP(S), supported Play/Apple Store destinations and a
+validated browser fallback from an Android `intent:` URL. It never launches a raw
+app intent with creative-supplied components or extras. Other custom schemes and
+unsafe destinations remain rejected. Native input, visible-host, lifecycle,
+expiry and one-use controls still apply. The actual active IME may qualify
+without window focus; a normal Activity still requires focus.
+
+Automatic mode supports additional JavaScript click and first-touch popup paths.
+**It has a documented fast-timer ambiguity:** a sufficiently close unrelated
+script request can be indistinguishable from the intended click. This demo does
+not establish universal link handling, full MRAID support, partner certification,
+or completion of the 17-item checklist. It also does not prevent creatives from
+sending their own tracking requests. See the
+[1.1.6 compatibility contract](https://gitlab.com/kikliko/ads-android/-/blob/1.1.6/README.md).
+
+### Keyboard testing
+
+1. Install the debug APK and tap the **keyboard icon** on the conversation list.
+2. Tap **Enable keyboard** and enable **Klipy Test Keyboard** in Android settings.
+   Return, tap **Switch keyboard**, and select it. On an emulator with a hardware
+   keyboard enabled, also enable Android's option to show the on-screen keyboard.
+3. Choose a controlled case and tap **Test field one**. The ad now runs in an
+   actual `InputMethodService` window. It remains unfocused by design; no window
+   focus flag is changed to make clicks work. The small keys can enter test text.
+4. Tap the yellow fixture. Controlled links open a private local result screen;
+   **Open klipy.com** uses the actual browser. Return and tap again to check repeat
+   opening. Try a swipe, cancelled touch and switching to the second test field.
+5. For a live comparison, open a GIF grid first, return to **Keyboard test**, and
+   tap **Use recent ad**. Alternatively enter its HTTPS creative URL and tap
+   **Use URL**. Both the Activity preview and keyboard load that source. Tap
+   **Reload ad** in the keyboard after changing the source. Reload/replay requests
+   can serve a different or expired creative; matching URLs do not guarantee
+   identical campaign content. Record the ad, time, WebView version and outcome.
+6. Use **Switch keyboard** to select your previous keyboard when done. The app
+   never enables or selects itself automatically; the device tests temporarily
+   select it under the instrumentation shell identity and restore prior settings.
+
+This is a minimal test keyboard, not Kika or a full GIF keyboard product. Typed
+text and surrounding text are not read, stored or logged by the keyboard. Live
+creative URLs are kept only in the debug app's private QA preferences; diagnostic
+messages contain classifications rather than complete URLs. The service is
+protected by Android's `BIND_INPUT_METHOD` permission; QA Activities are private.
+
+### Sample and keyboard verification — 2026-12-07
+
+- Published dependencies: Klipy UI/Core **0.1.14**, ads-android **1.1.6**. Gradle
+  resolves the older transitive renderer to the explicit 1.1.6 dependency.
+- **14 JVM tests** and **15 device methods** pass on the isolated API 37 emulator
+  with WebView 149.0.7827.5. Eight new methods cover the actual unfocused IME:
+  Activity control, ordinary and new-window links, JavaScript CTA, srcdoc link,
+  return/repeat opening with a retained document, scroll/cancel rejection, editor
+  rebinding, and native key entry with the focused field visible. Some methods
+  cover several of these checks. These are controlled local fixtures.
+- Debug/test/release builds pass. Debug lint reports **0 errors, 54 warnings**.
+  The release manifest and DEX omit the debug QA Activities and keyboard service.
+  The public debug APK has an empty production API-key override and retains the
+  previous Android debug signing certificate. It installs as an in-place update.
+- The manual enable/select flow was checked in Android settings. An intentional
+  tap on the keyboard's `https://klipy.com/` fixture launched Chrome's first-run
+  Activity; landing-page rendering was not confirmed past browser onboarding.
+- The Galaxy was not connected. Physical Galaxy and actual Kika validation, live
+  creative coverage, accessibility and full MRAID certification remain pending.
+  The automatic-mode timer limitation in the SDK contract still applies.
 
 ### SDK dependency verification
 
@@ -354,7 +413,7 @@ demo feed is used. Production targeting must be tested using the production key
 and actual Android rendering parameters; cached demo ads can target other devices.
 
 The AAR override is command-local. Without it, the build requires the published
-1.1.4 artifact; it must not silently use the vulnerable 1.1.3 release.
+1.1.6 artifact. The direct dependency upgrades the UI SDK's older transitive renderer.
 Request tests verify retired parameter removal without making network calls.
 `AdMediaItemIntegrationTest` exercises the actual Compose/WebView boundary,
 including render, deliberate `_self`/`_blank` taps, removal and reopening, using an offline fixture
@@ -477,7 +536,7 @@ This is a local QA build, not a Play upload or a test of the published artifact.
 ### Smoke Tests
 
 1. Use a QA device or emulator and test API account. Build against the published
-   1.1.4 dependency without `-PklipyAdsAar`; use an AAR override only for local SDK work.
+   1.1.6 dependency without `-PklipyAdsAar`; use an AAR override only for local SDK work.
    Verify the APK signer with `apksigner verify --verbose --print-certs`, inspect
    package/version with `aapt dump badging`, and record `shasum -a 256` for both
    AAR and APK before installing. Use the selected device serial explicitly.
@@ -501,21 +560,16 @@ This is a local QA build, not a Play upload or a test of the published artifact.
    Leave it idle: no external launch. Tap an ordinary HTTPS link, a `_blank` link,
    or a supported click-time `window.open` CTA: one launch. Swipe across the ad or
    cancel the touch: no launch. Return, close and reopen the picker, and repeat.
-5. Use controlled creatives for popups, timers, nested frames, forged bridge
-   calls/messages, raw intents and invalid URLs. Expect no automatic external
-   launch and no fallback for unsupported links. Test main-frame redirects and
-   popups independently: schedule a timer before touching a non-clickable area,
-   then tap it before the timer fires. Neither path may open a destination. Also
-   check a click handler that changes its anchor or navigates to an unrelated URL;
-   both must be blocked while matching real anchor links still work. Check network capture for
-   retired ad fields and cleartext requests; inspect release logs for identifiers.
-   For separately authorized live testing, save a returned `ad-iframe=1` creative
-   URL privately and compare that same creative/CTA in the Samsung browser and
-   the demo. Record idle, swipe and tap independently, including the actual ad
-   and destination served in each surface. A browser-only success is a remaining
-   compatibility gap. Do not log full creative URLs or the production key in
-   source/release logs. Native launch blocking does not prevent a creative from
-   sending its own click-tracking requests; inspect those separately.
+5. Use controlled creatives for popups, timers, nested frames, raw intents and
+   invalid URLs. Idle requests, unsafe schemes, stale interactions and unsupported
+   destinations must not launch. Test the fast-timer ambiguity separately from
+   expiry blocking; automatic compatibility is not proof of unrelated-timer safety.
+   Verify Android `intent:` links open only a valid browser fallback, and reject
+   those without one. For separately authorized live testing, compare the same
+   returned HTTPS creative URL/CTA in the browser, normal picker and test keyboard.
+   Record idle, swipe and tap separately. A browser-only success is a remaining
+   compatibility gap. Keep full creative URLs and placement keys out of public
+   logs. Native launch controls do not prevent creative-owned tracking requests.
 6. Run `CustomerIdIntegrationTest` and `MediaCustomerIdIntegrationTest`. On a
    disposable QA installation, open the picker, restart the app, and confirm the
    stored UUID and outgoing `customer_id` remain unchanged. Check feeds, search,
@@ -526,7 +580,7 @@ This is a local QA build, not a Play upload or a test of the published artifact.
    With disposable QA content, verify share then Recents, hide then Recents, and
    report/view behavior against the backend. Automated tests intercept these
    operations; they do not create live reports, shares, or deletes.
-7. Before distribution, verify a published 1.1.4 build without the local override,
+7. Before distribution, verify a published 1.1.6 build without the local override,
    and repeat with a representative partner keyboard host. Do not roll back to
    the earlier unsafe click bridge if a network creative is incompatible.
 

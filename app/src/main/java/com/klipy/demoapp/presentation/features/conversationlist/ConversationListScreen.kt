@@ -17,6 +17,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,14 +42,15 @@ import com.klipy.demoapp.presentation.theme.KlipyDemoAppTheme
 
 @Composable
 fun ConversationListScreen(
-    onConversationClick: (id: Int) -> Unit
+    onConversationClick: (id: Int) -> Unit,
+    onKeyboardTestClick: (() -> Unit)? = null
 ) {
     val topBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState)
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            Toolbar()
+            Toolbar(onKeyboardTestClick)
         },
         contentWindowInsets = ScaffoldDefaults
             .contentWindowInsets
@@ -81,7 +85,7 @@ private fun Conversations(
 }
 
 @Composable
-private fun Toolbar() {
+private fun Toolbar(onKeyboardTestClick: (() -> Unit)? = null) {
     TopAppBar(
         modifier = Modifier
             .fillMaxWidth(),
@@ -106,6 +110,11 @@ private fun Toolbar() {
             )
         },
         actions = {
+            if (onKeyboardTestClick != null) {
+                IconButton(onClick = onKeyboardTestClick) {
+                    Icon(Icons.Default.Keyboard, contentDescription = "Keyboard test")
+                }
+            }
             Image(
                 modifier = Modifier
                     .padding(8.dp)

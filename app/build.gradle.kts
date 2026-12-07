@@ -26,8 +26,8 @@ android {
         applicationId = "com.klipy.demoapp"
         minSdk = 25
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0-sdk-0.1.14"
+        versionCode = 3
+        versionName = "1.1-ads-1.1.6-keyboard"
         buildConfigField("String", "KLIPY_API_KEY", "\"$localKlipyApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -99,6 +99,7 @@ dependencies {
         if (localAdsAar != null) exclude(group = "com.gitlab.kikliko", module = "ads-android")
     }
     if (localAdsAar != null) implementation(files(localAdsAar))
+    else implementation(libs.klipy.ads)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

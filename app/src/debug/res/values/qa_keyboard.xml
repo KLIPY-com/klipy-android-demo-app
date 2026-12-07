@@ -1,0 +1,5 @@
+<resources>
+    <string name="qa_keyboard_name">Klipy Test Keyboard</string>
+    <item name="qa_editor_one" type="id" />
+    <item name="qa_editor_two" type="id" />
+</resources>

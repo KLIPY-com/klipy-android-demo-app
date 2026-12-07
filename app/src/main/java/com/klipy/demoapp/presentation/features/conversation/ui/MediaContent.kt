@@ -32,7 +32,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.klipy.klipy_ui.ads.KlipyInlineAd
+import androidx.compose.ui.viewinterop.AndroidView
+import com.klipy.demoapp.presentation.ads.DemoAdView
 import coil3.compose.rememberAsyncImagePainter
 import com.klipy.demoapp.domain.models.MediaItem
 import com.klipy.demoapp.domain.models.isAD
@@ -120,7 +121,12 @@ fun AdMediaItem(
     width: Int,
     height: Int
 ) {
-    KlipyInlineAd(content = content, widthDp = width, heightDp = height, modifier = modifier)
+    AndroidView(
+        modifier = modifier,
+        factory = { DemoAdView(it) },
+        update = { it.bind(content, width, height) },
+        onRelease = { it.release() }
+    )
 }
 
 @Composable
