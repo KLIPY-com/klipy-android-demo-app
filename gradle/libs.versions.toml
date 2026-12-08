@@ -1,5 +1,5 @@
 [versions]
-agp = "8.9.1"
+agp = "8.13.0"
 kotlin = "2.1.0"
 coreKtx = "1.15.0"
 junit = "4.13.2"
@@ -41,7 +41,8 @@ coil-network = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", versi
 coil-gif = { group = "io.coil-kt.coil3", name = "coil-gif", version.ref = "coil" }
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "androidx-media3" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "androidx-media3" }
-kikliko = { group = "com.gitlab.kikliko", name = "ads-android", version = "1.1.4" }
+klipy-ads = { group = "com.gitlab.kikliko", name = "ads-android", version = "1.1.6" }
+klipy-sdk = { group = "com.github.Cortlandd.klipy-android-sdk", name = "klipy-ui", version = "0.1.14" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

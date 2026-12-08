@@ -20,14 +20,14 @@ configurations.configureEach {
 
 android {
     namespace = "com.klipy.demoapp"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.klipy.demoapp"
         minSdk = 25
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 4
+        versionName = "1.1-ads-1.1.6"
         buildConfigField("String", "KLIPY_API_KEY", "\"$localKlipyApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -46,11 +46,11 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+        jvmTarget = JavaVersion.VERSION_17.toString()
     }
     buildFeatures {
         compose = true
@@ -95,11 +95,11 @@ dependencies {
     implementation(libs.androidx.media3.ui)
     // Allows testing the SDK release candidate before its Maven publication.
     val localAdsAar = providers.gradleProperty("klipyAdsAar").orNull
-    if (localAdsAar != null) {
-        implementation(files(localAdsAar))
-    } else {
-        implementation(libs.kikliko)
+    implementation(libs.klipy.sdk) {
+        if (localAdsAar != null) exclude(group = "com.gitlab.kikliko", module = "ads-android")
     }
+    if (localAdsAar != null) implementation(files(localAdsAar))
+    else implementation(libs.klipy.ads)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
